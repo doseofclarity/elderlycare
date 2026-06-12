@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Elderly Care | PHN Study Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <style>
+        .transition-all { transition: all 0.3s ease; }
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flip-card:hover .flip-inner { transform: rotateY(180deg); }
+        .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+        .recall-mode .reveal-text {
+            background-color: #cbd5e1;
+            color: transparent;
+            border-radius: 0.375rem;
+            padding: 0 0.25rem;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            box-shadow: inset 0 0 0 1px #94a3b8;
+        }
+        .recall-mode .reveal-text:hover, .recall-mode .reveal-text.revealed {
+            background-color: #fde047;
+            color: #1e293b;
+            box-shadow: none;
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #0f766e; border-radius: 8px; }
+        .content-section { animation: fade 0.3s ease; }
+        @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .locked-section { opacity: 0.5; cursor: not-allowed; pointer-events: none; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: { extend: { colors: { elder: { light: '#ecfdf5', DEFAULT: '#0f766e', dark: '#064e3b', accent: '#d97706' } } } }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 h-screen flex flex-col md:flex-row font-sans text-slate-800 overflow-hidden">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-elder-dark text-white p-4 flex justify-between items-center shadow-md z-30 shrink-0">
+        <button onclick="toggleMobileMenu()" class="text-white focus:outline-none z-40"><i class="fa-solid fa-bars text-2xl"></i></button>
+        <h1 class="font-bold text-lg absolute left-1/2 transform -translate-x-1/2 pointer-events-none"><i class="fa-solid fa-user-old mr-2"></i> Elderly Care</h1>
+        <div class="w-8"></div>
+    </div>
+
+    <!-- Sidebar -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-80 bg-white shadow-2xl h-full absolute md:relative z-30 transition-transform duration-300 shrink-0 border-r border-slate-200">
+        <div class="p-6 bg-gradient-to-br from-elder-dark to-elder text-white hidden md:block shrink-0">
+            <h1 class="font-black text-2xl tracking-wide"><i class="fa-solid fa-user-old text-elder-light mr-2"></i> Elderly Care</h1>
+            <p class="text-sm text-slate-300 mt-1 font-medium">CHN White Book · Older Persons</p>
+        </div>
+        <div class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1 text-sm font-medium">
+                <li><button onclick="showSection('home')" id="btn-home" class="nav-btn w-full text-left px-6 py-3 bg-elder-light text-elder-dark border-r-4 border-elder-dark"><i class="fa-solid fa-house w-6 nav-icon"></i> Start</button></li>
+                <li><button onclick="showSection('overview')" id="btn-overview" class="nav-btn w-full text-left px-6 py-3 text-slate-600 locked-section"><i class="fa-solid fa-chart-line w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Overview & Demographics</button></li>
+                <li><button onclick="showSection('healthproblems')" id="btn-healthproblems" class="nav-btn w-full text-left px-6 py-3 text-slate-600 locked-section"><i class="fa-solid fa-lungs w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Health Problems & Burden</button></li>
+                <li><button onclick="showSection('strategies')" id="btn-strategies" class="nav-btn w-full text-left px-6 py-3 text-slate-600 locked-section"><i class="fa-solid fa-bullhorn w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Strategic Thrusts</button></li>
+                <li><button onclick="showSection('package')" id="btn-package" class="nav-btn w-full text-left px-6 py-3 text-slate-600 locked-section"><i class="fa-solid fa-kit-medical w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Essential Health Care Package</button></li>
+                <li><button onclick="showSection('laws')" id="btn-laws" class="nav-btn w-full text-left px-6 py-3 text-slate-600 locked-section"><i class="fa-solid fa-gavel w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Legal Bases (RA 9257)</button></li>
+                <li><button onclick="showSection('phnrole')" id="btn-phnrole" class="nav-btn w-full text-left px-6 py-3 text-slate-600 locked-section"><i class="fa-solid fa-user-nurse w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> PHN Role & Nursing Care</button></li>
+                <li><button onclick="showSection('mnemonics')" id="btn-mnemonics" class="nav-btn w-full text-left px-6 py-3 text-slate-600 border-t border-slate-200 mt-2 locked-section"><i class="fa-solid fa-brain w-6 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Mnemonics & Key Facts</button></li>
+                <li><button onclick="showSection('final_quiz_sec')" id="btn-final_quiz_sec" class="nav-btn w-full text-left px-6 py-3 text-slate-600 locked-section"><i class="fa-solid fa-graduation-cap w-6 text-amber-500 nav-icon hidden"></i><i class="fa-solid fa-lock w-6"></i> Final 50‑Item Exam</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 h-full overflow-y-auto bg-slate-100 relative w-full">
+        <!-- Active Recall Toggle -->
+        <div class="fixed top-16 md:top-4 right-4 md:right-8 z-40 flex items-center bg-white/90 backdrop-blur px-4 py-3 rounded-full shadow-lg border border-slate-200 cursor-pointer hover:bg-slate-50" onclick="toggleRecallMode()">
+            <span class="mr-3 text-sm font-bold text-slate-700 hidden md:inline"><i class="fa-solid fa-brain text-elder mr-1"></i> Active Recall</span>
+            <span class="mr-3 text-sm font-bold text-slate-700 md:hidden"><i class="fa-solid fa-brain text-elder"></i></span>
+            <button id="recall-toggle" class="w-12 h-6 bg-slate-300 rounded-full relative transition-colors duration-300 pointer-events-none">
+                <div id="recall-knob" class="w-5 h-5 bg-white rounded-full absolute top-0.5 left-0.5 transition-transform duration-300 shadow"></div>
+            </button>
+        </div>
+
+        <div class="p-4 md:p-8 max-w-6xl mx-auto pb-32">
+            <!-- HOME SECTION -->
+            <section id="home" class="content-section flex flex-col items-center justify-center min-h-[80vh] text-center block">
+                <div class="bg-gradient-to-br from-slate-800 to-elder-dark text-white rounded-3xl shadow-2xl p-10 md:p-16 w-full relative overflow-hidden">
+                    <div class="absolute top-0 right-0 -mt-10 -mr-10 text-white opacity-5"><i class="fa-solid fa-user-old text-[20rem]"></i></div>
+                    <div class="relative z-10">
+                        <div class="bg-white/10 backdrop-blur-sm inline-block p-4 rounded-full text-elder-light mb-6"><i class="fa-solid fa-heartbeat text-5xl"></i></div>
+                        <h3 class="text-xl font-bold text-slate-300 mb-2 uppercase tracking-widest">Life Stage Approach</h3>
+                        <h1 class="text-4xl md:text-6xl font-black text-white mb-6 drop-shadow-md">Elderly Care<br><span class="text-3xl md:text-5xl text-elder-light">(Older Persons)</span></h1>
+                        <div class="bg-white/10 backdrop-blur inline-block px-6 py-3 rounded-full mb-10"><p class="text-lg font-medium">"Promoting healthy aging and dignified quality of life for older Filipinos."</p></div>
+                        <button onclick="unlockFirstSection()" class="bg-elder hover:bg-elder-dark text-white font-black py-4 px-10 rounded-full shadow-xl transition-transform hover:scale-105 text-lg flex items-center mx-auto">Start Module <i class="fa-solid fa-arrow-right ml-3"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION 1: Overview & Demographics (Pages 179-180) -->
+            <section id="overview" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-elder pb-3"><i class="fa-solid fa-chart-line text-elder mr-4"></i> Overview & Demographics</h2>
+                    <div class="bg-slate-50 border-l-4 border-elder p-4 mb-6 rounded-r">
+                        <p><strong class="text-elder-dark">Older persons</strong> – defined as individuals aged <span class="reveal-text">60 years and above</span>. Population aging is a demographic phenomenon due to increased life expectancy and reduced fertility.</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 p-5 rounded-xl border">
+                            <h3 class="font-bold text-lg mb-3"><i class="fa-solid fa-chart-simple"></i> Key Statistics (Philippines)</h3>
+                            <ul class="list-disc pl-5 space-y-2 text-sm">
+                                <li>Estimated older Filipinos (60+) – <span class="reveal-text">5 million</span> (over 6% of total population).</li>
+                                <li>Projected life expectancy (2000‑2005): <span class="reveal-text">64.10 years (male), 70.10 years (female)</span>.</li>
+                                <li>Population aging is driven by advances in medical technology and improved socio‑economic conditions.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-slate-50 p-5 rounded-xl border">
+                            <h3 class="font-bold text-lg mb-3"><i class="fa-solid fa-calculator"></i> Demographic Transition</h3>
+                            <ul class="list-disc pl-5 text-sm">
+                                <li>Increasing proportion of elderly, declining proportion of younger age groups.</li>
+                                <li>Elderly dependency ratio is rising.</li>
+                                <li>By 2020, elderly population expected to double.</li>
+                                <li>Most elderly live in rural areas, many with limited access to health services.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <button onclick="openQuiz('overview')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl"><i class="fa-solid fa-list-check mr-3 text-2xl text-elder"></i> Take Quiz to Unlock Next Section</button>
+                </div>
+            </section>
+
+            <!-- SECTION 2: Health Problems & Burden (Pages 180-181) -->
+            <section id="healthproblems" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-elder pb-3"><i class="fa-solid fa-lungs text-elder mr-4"></i> Health Problems & Burden</h2>
+                    <div class="bg-red-50 border-l-4 border-red-600 p-4 mb-4 rounded-r">
+                        <p><strong>Double burden of disease:</strong> Elderly suffer from both non‑communicable (degenerative) and communicable diseases due to immune system aging.</p>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-blue-50 p-5 rounded-xl border-blue-200">
+                            <h3 class="font-bold text-lg text-blue-800"><i class="fa-solid fa-heart-crack"></i> Leading Causes of Mortality</h3>
+                            <ul class="list-disc pl-5 text-sm mt-2">
+                                <li>Diseases of the heart – <span class="reveal-text">66.13%</span> of all heart disease deaths occur in elderly.</li>
+                                <li>Diseases of the vascular system (stroke).</li>
+                                <li>Cancer (malignant neoplasms).</li>
+                                <li>COPD – <span class="reveal-text">70%</span> of COPD deaths are elderly.</li>
+                                <li>Pneumonia – <span class="reveal-text">64.56%</span> of pneumonia deaths are elderly.</li>
+                                <li>Peptic ulcer & GI disorders – <span class="reveal-text">56.24%</span>.</li>
+                                <li>Diabetes mellitus – <span class="reveal-text">52%</span>.</li>
+                                <li>Tuberculosis – <span class="reveal-text">51%</span>.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-amber-50 p-5 rounded-xl border-amber-200">
+                            <h3 class="font-bold text-lg text-amber-800"><i class="fa-solid fa-bone"></i> Common Morbidity & Functional Problems</h3>
+                            <ul class="list-disc pl-5 text-sm">
+                                <li>Influenza, pneumonia, TB (infectious).</li>
+                                <li>Difficulty walking, chewing.</li>
+                                <li>Hearing and visual impairment.</li>
+                                <li>Osteoporosis, arthritis, incontinence.</li>
+                                <li>Disabilities and impairment increase with age.</li>
+                                <li>Accidents (falls) – mortality rate only one‑tenth that of all ages, but falls are a major cause of disability.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-4 bg-cyan-50 p-3 rounded-lg border-l-4 border-cyan-600">
+                        <p class="font-bold">📌 Key point: 7 out of 10 leading causes of death in the Philippines affect the elderly disproportionately.</p>
+                    </div>
+                    <button onclick="openQuiz('healthproblems')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl"><i class="fa-solid fa-list-check mr-3"></i> Take Quiz →</button>
+                </div>
+            </section>
+
+            <!-- SECTION 3: Strategic Thrusts (Page 180) -->
+            <section id="strategies" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-elder pb-3"><i class="fa-solid fa-bullhorn text-elder mr-4"></i> Strategic Thrusts (2005-2010)</h2>
+                    <ul class="list-disc pl-6 space-y-2 text-slate-700">
+                        <li><span class="reveal-text">Reduce the minimum health care package for older persons</span> – package should be tied up with pre‑financed sources of care to improve accessibility.</li>
+                        <li>Build capacity of human health resources toward <span class="reveal-text">preventive, medical, and supportive care</span> for older persons.</li>
+                        <li>Integrate into licensing and accreditation requirements – <span class="reveal-text">building, facilities, equipment, and personnel standards</span> appropriate for elderly care.</li>
+                        <li>Develop <span class="reveal-text">community‑based and institution‑based models</span> of health care for older people.</li>
+                        <li>Pursue implementation of laws and policies that protect and improve quality of life of older persons, such as <span class="reveal-text">RA 9257 (Expanded Senior Citizens' Act of 2003)</span>.</li>
+                    </ul>
+                    <div class="bg-amber-50 p-4 rounded-lg mt-6 border-l-4 border-amber-600">
+                        <p class="font-bold">🎯 Goal: Reduce morbidity and mortality of older persons and improve their quality of life.</p>
+                    </div>
+                    <button onclick="openQuiz('strategies')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl"><i class="fa-solid fa-list-check mr-3"></i> Take Quiz →</button>
+                </div>
+            </section>
+
+            <!-- SECTION 4: Essential Health Care Package (Page 180-181) -->
+            <section id="package" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-elder pb-3"><i class="fa-solid fa-kit-medical text-elder mr-4"></i> Essential Health Care Package for Older Persons</h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-green-50 p-5 rounded-xl border-green-200">
+                            <h3 class="font-bold text-lg text-green-800">Core Services</h3>
+                            <ul class="list-disc pl-5 text-sm">
+                                <li>Management of illness (acute and chronic).</li>
+                                <li>Counseling on substance abuse, sexuality, and reproductive tract infections.</li>
+                                <li>Nutrition and diet counseling.</li>
+                                <li>Mental health services (depression, dementia, anxiety).</li>
+                                <li>Family planning and responsible sexual behavior.</li>
+                                <li>Dental care.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-blue-50 p-5 rounded-xl border-blue-200">
+                            <h3 class="font-bold text-lg text-blue-800">Additional Elderly‑Specific Services</h3>
+                            <ul class="list-disc pl-5 text-sm">
+                                <li><span class="reveal-text">Screening and management of lifestyle‑related and other degenerative diseases</span> (hypertension, diabetes, arthritis, osteoporosis).</li>
+                                <li><span class="reveal-text">Screening and management of chronic debilitating and infectious diseases</span> (TB, pneumonia).</li>
+                                <li><span class="reveal-text">Post‑productive care</span> – rehabilitation, palliative care, home care.</li>
+                                <li>Fall prevention and home safety assessment.</li>
+                                <li>Hearing and vision screening.</li>
+                                <li>Incontinence management.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mt-4 bg-cyan-50 p-3 rounded-lg border-l-4 border-cyan-600">
+                        <p class="font-bold">📌 The package must be accessible, affordable, and integrated with primary care and home‑based services.</p>
+                    </div>
+                    <button onclick="openQuiz('package')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl"><i class="fa-solid fa-list-check mr-3"></i> Take Quiz →</button>
+                </div>
+            </section>
+
+            <!-- SECTION 5: Legal Bases (RA 9257 and others) Page 180 -->
+            <section id="laws" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-elder pb-3"><i class="fa-solid fa-gavel text-elder mr-4"></i> Legal Bases (RA 9257 & Others)</h2>
+                    <div class="bg-purple-50 border-l-4 border-purple-600 p-4 mb-6 rounded-r">
+                        <p><strong>Republic Act 9257</strong> – <span class="reveal-text">"Expanded Senior Citizens Act of 2003"</span>. An act granting additional benefits and privileges to senior citizens.</p>
+                    </div>
+                    <ul class="list-disc pl-6 space-y-2 text-slate-700">
+                        <li>20% discount on goods and services (restaurants, hotels, medicines, transportation, etc.).</li>
+                        <li>Exemption from VAT on certain items.</li>
+                        <li>Free medical and dental check‑ups, and hospitalization in government hospitals.</li>
+                        <li>Monthly stipend for indigent senior citizens (Social Pension Program).</li>
+                        <li>Mandatory PhilHealth coverage for all senior citizens.</li>
+                        <li>Death benefit assistance.</li>
+                        <li>Other laws: RA 7432 (original Senior Citizens Act), RA 9994 (Expanded Senior Citizens Act of 2010 – further benefits).</li>
+                    </ul>
+                    <div class="mt-4 bg-indigo-50 p-3 rounded-lg border-l-4 border-indigo-600">
+                        <p class="font-bold">📌 The PHN should help senior citizens access these benefits and ensure they are aware of their entitlements.</p>
+                    </div>
+                    <button onclick="openQuiz('laws')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl"><i class="fa-solid fa-list-check mr-3"></i> Take Quiz →</button>
+                </div>
+            </section>
+
+            <!-- SECTION 6: PHN Role & Nursing Care -->
+            <section id="phnrole" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-elder pb-3"><i class="fa-solid fa-user-nurse text-elder mr-4"></i> PHN Role & Nursing Care</h2>
+                    <ul class="list-disc pl-6 space-y-2">
+                        <li>Conduct regular home visits for elderly with chronic illnesses or disabilities.</li>
+                        <li>Screen for hypertension, diabetes, vision, hearing, and cognitive decline (dementia).</li>
+                        <li>Provide health education on medication adherence, fall prevention, nutrition, and physical activity.</li>
+                        <li>Assist elderly in accessing PhilHealth and senior citizen benefits (ID, discounts).</li>
+                        <li>Coordinate with local government for social pension and home care services.</li>
+                        <li>Train family caregivers on basic nursing care (wound care, mobility, feeding).</li>
+                        <li>Promote vaccination (influenza, pneumonia, tetanus).</li>
+                        <li>Support mental health – address depression, loneliness, and elder abuse.</li>
+                        <li>Advocate for age‑friendly environments (accessible RHUs, home modifications).</li>
+                    </ul>
+                    <div class="bg-amber-50 p-4 rounded-lg mt-6 border-l-4 border-amber-600">
+                        <p class="font-bold">🧾 Key nursing priorities: fall prevention, medication management, chronic disease monitoring, caregiver support, and promoting functional independence.</p>
+                    </div>
+                    <button onclick="openQuiz('phnrole')" class="mt-8 w-full bg-slate-800 text-white font-black py-4 rounded-xl"><i class="fa-solid fa-list-check mr-3"></i> Take Quiz →</button>
+                </div>
+            </section>
+
+            <!-- SECTION 7: Mnemonics & Key Facts -->
+            <section id="mnemonics" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8">
+                    <h2 class="text-3xl font-black text-slate-800 mb-6 border-b-2 border-elder pb-3"><i class="fa-solid fa-brain text-elder mr-4"></i> Mnemonics & Key Facts</h2>
+                    <div class="overflow-x-auto rounded-lg border">
+                        <table class="min-w-full text-sm">
+                            <thead class="bg-slate-800 text-white"><tr><th class="p-2">Topic</th><th class="p-2">Mnemonic</th><th class="p-2">Meaning</th></tr></thead>
+                            <tbody>
+                                <tr><td class="p-2 font-semibold">Top causes of death in elderly</td><td class="font-black text-elder">H.C.V.P.D.T.</td><td class="reveal-text">Heart, Cancer, Vascular, Pneumonia, Diabetes, TB</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2 font-semibold">Functional problems in elderly</td><td class="font-black text-elder">D.H.V.I.O.A.</td><td class="reveal-text">Difficulty walking, Hearing, Vision, Incontinence, Osteoporosis, Arthritis</td></tr>
+                                <tr><td class="p-2 font-semibold">Essential health package for elderly (9 areas)</td><td class="font-black text-elder">M.C.N.M.F.D.S.S.P.</td><td class="reveal-text">Management illness, Counseling, Nutrition, Mental health, Family planning, Dental, Screening lifestyle, Screening infectious, Post‑productive care</td></tr>
+                                <tr class="bg-slate-50"><td class="p-2 font-semibold">RA 9257 benefits</td><td class="font-black text-elder">20% Discount + PhilHealth</td><td class="reveal-text">20% discount on goods/services, free medical care in government hospitals, PhilHealth coverage, social pension</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <button onclick="openQuiz('final_quiz')" class="mt-8 w-full bg-amber-500 text-slate-900 font-black py-4 rounded-xl shadow-md hover:bg-amber-400"><i class="fa-solid fa-graduation-cap mr-3"></i> Take Final 50‑Item Exam</button>
+                </div>
+            </section>
+
+            <!-- Final Quiz Section -->
+            <section id="final_quiz_sec" class="content-section hidden">
+                <div class="bg-white rounded-2xl shadow-lg p-6 md:p-8 text-center min-h-[60vh] flex flex-col justify-center items-center">
+                    <i class="fa-solid fa-graduation-cap text-8xl text-amber-400 mb-6"></i>
+                    <h2 class="text-4xl font-black text-slate-800 mb-4">Final Comprehensive Exam</h2>
+                    <p class="text-lg text-slate-600 mb-8 max-w-2xl">50‑item exam covering demographics, health problems, strategic thrusts, essential health package, legal bases (RA 9257), PHN role, and key statistics. Score ≥80% to master the module.</p>
+                    <button onclick="openQuiz('final_quiz')" class="w-full max-w-md bg-slate-800 text-white font-black py-4 rounded-xl shadow-md hover:bg-slate-900 text-xl"><i class="fa-solid fa-flag-checkered mr-2"></i> Start Final Exam</button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Quiz Modal -->
+    <div id="quiz-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center bg-slate-900/80 backdrop-blur-sm p-4">
+        <div class="bg-white w-full max-w-3xl rounded-2xl shadow-2xl p-6 md:p-8 relative max-h-[90vh] overflow-y-auto">
+            <button onclick="closeQuiz()" class="absolute top-4 right-4 text-slate-400 hover:text-red-500"><i class="fa-solid fa-xmark text-2xl"></i></button>
+            <h2 id="quiz-title" class="text-3xl font-black text-slate-800 mb-2"></h2>
+            <p class="text-slate-600 mb-6 font-medium border-b pb-4">Score at least <span class="font-bold text-elder">80%</span> to unlock next section.</p>
+            <div id="quiz-questions-container" class="space-y-4"></div>
+            <button id="quiz-submit-btn" onclick="submitQuiz()" class="mt-8 w-full bg-elder text-white font-bold py-4 rounded-xl hover:bg-elder-dark transition-colors shadow-lg">Submit Answers</button>
+            <div id="quiz-result-container" class="hidden mt-6 p-4 rounded-xl bg-slate-100"></div>
+        </div>
+    </div>
+
+    <script>
+        let unlockedSections = ['home'];
+        // ---------- QUIZ DATA (based on CHN White Book pages 179-181) ----------
+        const quizzes = {
+            overview: { title: "Overview & Demographics", next: "healthproblems", questions: [
+                { q: "What age defines an 'older person' in the Philippines (CHN White Book)?", options: ["55 years and above", "60 years and above", "65 years and above", "70 years and above"], ans: 1 },
+                { q: "Estimated number of older Filipinos (60+ years) is approximately:", options: ["2 million", "3 million", "5 million", "10 million"], ans: 2 },
+                { q: "What percentage of the total population are older persons?", options: ["3%", "6%", "10%", "15%"], ans: 1 },
+                { q: "Projected life expectancy for Filipino males (2000-2005):", options: ["60.10 years", "64.10 years", "68.10 years", "72.10 years"], ans: 1 },
+                { q: "Projected life expectancy for Filipino females (2000-2005):", options: ["65.10 years", "70.10 years", "75.10 years", "80.10 years"], ans: 1 },
+                { q: "Population aging is primarily due to:", options: ["Increased birth rate", "Increased life expectancy and reduced fertility", "Migration", "Better nutrition only"], ans: 1 },
+                { q: "The elderly dependency ratio is:", options: ["Decreasing", "Rising", "Stable", "Not measured"], ans: 1 },
+                { q: "Most elderly in the Philippines live in:", options: ["Urban areas", "Rural areas", "Institutional care", "Abroad"], ans: 1 },
+                { q: "By 2020, the elderly population is expected to:", options: ["Remain the same", "Double", "Decline", "Triple"], ans: 1 },
+                { q: "Which of the following contributes to population aging?", options: ["Advances in medical technology", "Improved socio-economic conditions", "Fertility reduction", "All of the above"], ans: 3 }
+            ] },
+            healthproblems: { title: "Health Problems & Burden", next: "strategies", questions: [
+                { q: "The double burden of disease in elderly refers to:", options: ["Communicable and non-communicable diseases", "Acute and chronic conditions", "Mental and physical illnesses", "Hospital and home care"], ans: 0 },
+                { q: "What percentage of heart disease deaths occur in the elderly?", options: ["46.13%", "56.13%", "66.13%", "76.13%"], ans: 2 },
+                { q: "What percentage of pneumonia deaths are in the elderly?", options: ["44.56%", "54.56%", "64.56%", "74.56%"], ans: 2 },
+                { q: "What percentage of COPD deaths are in the elderly?", options: ["50%", "60%", "70%", "80%"], ans: 2 },
+                { q: "Percentage of peptic ulcer/GI disorder deaths in elderly:", options: ["46.24%", "56.24%", "66.24%", "76.24%"], ans: 1 },
+                { q: "Percentage of diabetes deaths in elderly:", options: ["42%", "52%", "62%", "72%"], ans: 1 },
+                { q: "Percentage of TB deaths in elderly:", options: ["41%", "51%", "61%", "71%"], ans: 1 },
+                { q: "Which of the following is a common functional problem in the elderly?", options: ["Difficulty walking", "Hearing impairment", "Incontinence", "All of the above"], ans: 3 },
+                { q: "Osteoporosis and arthritis are common in the elderly. True or false?", options: ["True", "False"], ans: 0 },
+                { q: "Elderly have higher mortality from accidents compared to other age groups.", options: ["True (higher)", "False (lower – one‑tenth of all ages)", "Same", "Not applicable"], ans: 1 }
+            ] },
+            strategies: { title: "Strategic Thrusts", next: "package", questions: [
+                { q: "One of the strategic thrusts is to reduce the ___ health care package for older persons.", options: ["cost of", "minimum", "maximum", "complexity of"], ans: 1 },
+                { q: "The health care package for elderly should be tied up with:", options: ["Private insurance only", "Pre‑financed sources of care", "Out‑of‑pocket payment", "Charity"], ans: 1 },
+                { q: "Which of the following should be integrated into licensing requirements for health facilities?", options: ["Building and equipment standards for elderly care", "Only staff qualifications", "Only location", "None"], ans: 0 },
+                { q: "Community‑based and institution‑based models of care for the elderly should be:", options: ["Developed", "Abolished", "Ignored", "Privatized only"], ans: 0 },
+                { q: "Which law is specifically mentioned for protecting elderly rights?", options: ["RA 9165", "RA 9257", "RA 9710", "RA 10354"], ans: 1 },
+                { q: "The goal of the strategic thrusts is to:", options: ["Reduce morbidity and mortality and improve quality of life", "Increase institutionalization", "Reduce health spending", "Promote only curative care"], ans: 0 },
+                { q: "Capacity building for health workers should focus on:", options: ["Preventive, medical, and supportive care for elderly", "Only surgery", "Only diagnostics", "Only administration"], ans: 0 },
+                { q: "Which strategic thrust emphasizes accessibility?", options: ["Building capacity", "Reducing minimum package", "Licensing standards", "Developing models"], ans: 1 },
+                { q: "The strategic thrusts aim to improve which aspect of elderly care?", options: ["Quality of life", "Only hospital care", "Only nutrition", "Only housing"], ans: 0 },
+                { q: "RA 9257 is also known as:", options: ["Expanded Senior Citizens Act of 2003", "Magna Carta of the Elderly", "Senior Citizens Discount Act", "Elderly Protection Act"], ans: 0 }
+            ] },
+            package: { title: "Essential Health Care Package", next: "laws", questions: [
+                { q: "Which of the following is part of the essential health care package for older persons?", options: ["Management of illness", "Nutrition counseling", "Mental health services", "All of the above"], ans: 3 },
+                { q: "Post‑productive care includes:", options: ["Rehabilitation and palliative care", "Only curative treatment", "Only preventive care", "Only surgery"], ans: 0 },
+                { q: "Screening for lifestyle‑related diseases in elderly includes:", options: ["Hypertension", "Diabetes", "Osteoporosis", "All of the above"], ans: 3 },
+                { q: "Which infectious disease screening is important for elderly?", options: ["TB", "Pneumonia", "Influenza", "All of the above"], ans: 3 },
+                { q: "How many core service areas are listed in the essential health package for older persons (as per White Book)?", options: ["6", "7", "8", "9"], ans: 3 },
+                { q: "Dental care is included because elderly have high rates of:", options: ["Tooth loss and periodontal disease", "Oral cancer only", "Tooth fractures", "Jaw deformities"], ans: 0 },
+                { q: "Fall prevention is an important component of elderly care because falls cause:", options: ["Disability", "Fractures", "Loss of independence", "All of the above"], ans: 3 },
+                { q: "Hearing and vision screening are important to prevent:", options: ["Social isolation and accidents", "Only blindness", "Only deafness", "None"], ans: 0 },
+                { q: "The elderly health package should be:", options: ["Accessible and affordable", "Only for rich elderly", "Only hospital‑based", "Only curative"], ans: 0 },
+                { q: "Incontinence management is part of which service?", options: ["Post‑productive care", "Mental health", "Nutrition", "Family planning"], ans: 0 }
+            ] },
+            laws: { title: "Legal Bases (RA 9257)", next: "phnrole", questions: [
+                { q: "RA 9257 is the:", options: ["Expanded Senior Citizens Act of 2003", "Senior Citizens Discount Act", "Magna Carta for Disabled Persons", "National Health Insurance Act"], ans: 0 },
+                { q: "What discount is senior citizens entitled to under RA 9257?", options: ["10%", "20%", "30%", "40%"], ans: 1 },
+                { q: "Which of the following is covered by the 20% discount?", options: ["Medicines", "Restaurant meals", "Transportation", "All of the above"], ans: 3 },
+                { q: "Senior citizens are entitled to free medical and dental check‑ups in:", options: ["Private clinics", "Government hospitals", "Specialty centers only", "All hospitals"], ans: 1 },
+                { q: "What is the mandatory health insurance coverage for all senior citizens?", options: ["Private insurance", "PhilHealth", "HMO", "None"], ans: 1 },
+                { q: "Indigent senior citizens receive a monthly stipend called:", options: ["Social Pension", "Senior Discount", "Cash Transfer", "Disability Allowance"], ans: 0 },
+                { q: "Death benefit assistance is provided under:", options: ["RA 9257", "RA 7432", "RA 9994", "All of the above"], ans: 3 },
+                { q: "The original Senior Citizens Act is:", options: ["RA 7432", "RA 9257", "RA 9994", "RA 7160"], ans: 0 },
+                { q: "RA 9994 is the:", options: ["Expanded Senior Citizens Act of 2010", "Magna Carta of the Elderly", "Senior Citizens Discount Act", "Elderly Protection Act"], ans: 0 },
+                { q: "The PHN should assist elderly in accessing senior citizen benefits such as:", options: ["Senior citizen ID", "PhilHealth registration", "Social pension", "All of the above"], ans: 3 }
+            ] },
+            phnrole: { title: "PHN Role & Nursing Care", next: "mnemonics", questions: [
+                { q: "The PHN should conduct regular home visits for elderly with:", options: ["Chronic illnesses or disabilities", "Only acute conditions", "Only mental illness", "None"], ans: 0 },
+                { q: "Which of the following should the PHN screen for in the elderly?", options: ["Hypertension", "Diabetes", "Cognitive decline", "All of the above"], ans: 3 },
+                { q: "Fall prevention education includes:", options: ["Home safety modifications", "Balance exercises", "Proper footwear", "All of the above"], ans: 3 },
+                { q: "The PHN should train family caregivers in:", options: ["Basic nursing care (wound care, mobility, feeding)", "Complex surgery", "Prescribing medications", "Only bathing"], ans: 0 },
+                { q: "Vaccinations recommended for the elderly include:", options: ["Influenza", "Pneumonia", "Tetanus", "All of the above"], ans: 3 },
+                { q: "Which mental health issue is common in the elderly and should be addressed by the PHN?", options: ["Depression", "Loneliness", "Elder abuse", "All of the above"], ans: 3 },
+                { q: "The PHN should advocate for:", options: ["Age‑friendly environments in RHUs", "Long waiting times", "Higher fees for elderly", "Isolation of elderly"], ans: 0 },
+                { q: "Medication management for the elderly includes:", options: ["Reviewing polypharmacy", "Ensuring adherence", "Identifying adverse reactions", "All of the above"], ans: 3 },
+                { q: "The PHN should coordinate with which agency for social pension?", options: ["DSWD", "DOH", "DepEd", "DPWH"], ans: 0 },
+                { q: "Which of the following is a key nursing priority for the elderly?", options: ["Promoting functional independence", "Institutionalizing all elderly", "Avoiding home visits", "Only curative care"], ans: 0 }
+            ] }
+        };
+        // Build final 50-item exam
+        let finalQ = [];
+        for (let sec of ['overview','healthproblems','strategies','package','laws','phnrole']) {
+            finalQ = finalQ.concat(quizzes[sec].questions);
+        }
+        while(finalQ.length < 50) finalQ.push({ q: "What is the expanded senior citizens act of 2003?", options: ["RA 7432", "RA 9257", "RA 9994", "RA 7160"], ans: 1 });
+        quizzes['final_quiz'] = { title: "Final 50‑Item Exam: Elderly Care", next: null, questions: finalQ };
+
+        function unlockFirstSection() { if(!unlockedSections.includes('overview')) { unlockedSections.push('overview'); updateSidebarUI(); } showSection('overview'); }
+        function showSection(id) {
+            if (!unlockedSections.includes(id) && id !== 'home') { alert("Please pass the quiz at the end of the previous section."); return; }
+            document.querySelectorAll('.content-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => { btn.classList.remove('bg-elder-light','text-elder-dark','border-r-4','border-elder-dark'); btn.classList.add('text-slate-600'); });
+            const active = document.getElementById('btn-'+id); if(active) active.classList.add('bg-elder-light','text-elder-dark','border-r-4','border-elder-dark');
+            if(window.innerWidth<768) document.getElementById('sidebar').classList.add('hidden');
+            document.querySelector('main').scrollTop = 0;
+        }
+        function updateSidebarUI() {
+            ['home','overview','healthproblems','strategies','package','laws','phnrole','mnemonics','final_quiz_sec'].forEach(sec=>{
+                const btn = document.getElementById('btn-'+sec); if(!btn) return;
+                const lock = btn.querySelector('.fa-lock'), icon = btn.querySelector('.nav-icon');
+                if(unlockedSections.includes(sec) || sec==='home') { btn.classList.remove('locked-section'); if(lock) lock.classList.add('hidden'); if(icon) icon.classList.remove('hidden'); }
+                else { btn.classList.add('locked-section'); if(lock) lock.classList.remove('hidden'); if(icon) icon.classList.add('hidden'); }
+            });
+        }
+        let currentQuiz = null;
+        function openQuiz(sectionId) {
+            currentQuiz = sectionId; const qd = quizzes[sectionId]; if(!qd) return;
+            document.getElementById('quiz-title').innerText = qd.title;
+            const container = document.getElementById('quiz-questions-container'); container.innerHTML = '';
+            qd.questions.forEach((q,idx)=>{
+                let html = `<div class="bg-slate-50 p-4 rounded-xl border mb-4"><p class="font-bold mb-3">${idx+1}. ${q.q}</p><div class="space-y-2">`;
+                q.options.forEach((opt,oi)=>{ html += `<label class="flex items-center space-x-3 p-2 rounded-lg hover:bg-white cursor-pointer"><input type="radio" name="q${idx}" value="${oi}" class="form-radio text-elder"><span>${opt}</span></label>`; });
+                html += `</div><div class="feedback-${idx} text-sm mt-2 hidden"></div></div>`; container.innerHTML += html;
+            });
+            document.getElementById('quiz-submit-btn').classList.remove('hidden');
+            document.getElementById('quiz-result-container').classList.add('hidden');
+            document.getElementById('quiz-modal').classList.remove('hidden');
+        }
+        function closeQuiz() { document.getElementById('quiz-modal').classList.add('hidden'); }
+        function submitQuiz() {
+            const qd = quizzes[currentQuiz]; if(!qd) return;
+            let score = 0;
+            for(let i=0;i<qd.questions.length;i++) {
+                const sel = document.querySelector(`input[name="q${i}"]:checked`);
+                const isCorrect = sel && parseInt(sel.value) === qd.questions[i].ans;
+                if(isCorrect) score++;
+                const fbDiv = document.querySelector(`.feedback-${i}`);
+                if(fbDiv) {
+                    fbDiv.classList.remove('hidden');
+                    const correctAns = qd.questions[i].options[qd.questions[i].ans];
+                    if(isCorrect) fbDiv.innerHTML = `<span class="text-green-700"><i class="fa-regular fa-circle-check"></i> Correct</span>`;
+                    else fbDiv.innerHTML = `<span class="text-red-700"><i class="fa-regular fa-circle-xmark"></i> Incorrect. Correct answer: ${correctAns}</span>`;
+                }
+            }
+            const percent = (score/qd.questions.length)*100;
+            const resultDiv = document.getElementById('quiz-result-container');
+            const btn = document.getElementById('quiz-submit-btn'); btn.classList.add('hidden'); resultDiv.classList.remove('hidden');
+            if(percent>=80) {
+                if(currentQuiz === 'final_quiz') {
+                    resultDiv.innerHTML = `<div class="text-amber-500 text-6xl text-center mb-2">🏆</div><h3 class="text-2xl font-black text-center">Elderly Care Expert!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="closeQuiz()" class="mt-4 w-full bg-slate-800 text-white py-2 rounded-lg">Close Exam</button>`;
+                    return;
+                }
+                if(qd.next && !unlockedSections.includes(qd.next)) { unlockedSections.push(qd.next); if(qd.next === 'mnemonics') unlockedSections.push('final_quiz_sec'); updateSidebarUI(); }
+                resultDiv.innerHTML = `<div class="text-green-600 text-5xl text-center mb-2">✓</div><h3 class="text-2xl font-black text-center">Passed!</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%)</p><button onclick="closeQuiz(); showSection('${qd.next}')" class="mt-4 w-full bg-green-600 text-white py-2 rounded-lg">Unlock Next Section</button>`;
+            } else {
+                resultDiv.innerHTML = `<div class="text-red-500 text-5xl text-center mb-2">✗</div><h3 class="text-2xl font-black text-center">Failed</h3><p class="text-center">Score ${score}/${qd.questions.length} (${percent}%) - need 80%</p><button onclick="openQuiz('${currentQuiz}')" class="mt-4 w-full bg-slate-600 text-white py-2 rounded-lg">Try Again</button>`;
+            }
+        }
+        function toggleRecallMode() {
+            const active = !document.body.classList.contains('recall-mode');
+            const toggle = document.getElementById('recall-toggle'), knob = document.getElementById('recall-knob');
+            if(active) { document.body.classList.add('recall-mode'); toggle.classList.add('bg-elder-dark'); knob.classList.add('translate-x-6'); }
+            else { document.body.classList.remove('recall-mode'); toggle.classList.remove('bg-elder-dark'); knob.classList.remove('translate-x-6'); }
+        }
+        function toggleMobileMenu() { const s = document.getElementById('sidebar'); if(s.classList.contains('hidden')) s.classList.remove('hidden'); else s.classList.add('hidden'); }
+        document.addEventListener('DOMContentLoaded', ()=>{
+            updateSidebarUI();
+            document.querySelectorAll('.reveal-text').forEach(el=>el.addEventListener('click',function(){ if(document.body.classList.contains('recall-mode')) this.classList.toggle('revealed'); }));
+            const flip = document.getElementById('flipCardGeno'); if(flip) flip.addEventListener('click',()=>flip.classList.toggle('flipped'));
+        });
+    </script>
+</body>
+</html>
